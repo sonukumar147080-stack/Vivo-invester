@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vivo Investor Demo</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:#f1f5fb;color:#17243a;
+}
+header{
+ background:#145cc5;color:white;
+ padding:22px;text-align:center;
+}
+main{
+ max-width:440px;margin:25px auto;
+ padding:20px;
+}
+.card{
+ background:white;padding:22px;
+ border-radius:15px;
+ box-shadow:0 3px 15px #0001;
+ margin-bottom:18px;
+}
+h2{margin-top:0;color:#145cc5}
+input{
+ width:100%;padding:13px;margin:8px 0;
+ border:1px solid #ccd5e2;border-radius:8px;
+}
+button{
+ width:100%;padding:13px;margin-top:10px;
+ background:#145cc5;color:white;
+ border:0;border-radius:8px;font-size:16px;
+}
+.secondary{background:#e7efff;color:#145cc5}
+.hidden{display:none}
+.small{text-align:center;color:#667085;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+<h1>Vivo Investor Demo</h1>
+<p>Referral Website - Demo Only</p>
+</header>
+
+<main>
+<section class="card" id="register">
+<h2>Create Account</h2>
+<input id="name" placeholder="Your Name">
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<input id="ref" placeholder="Referral Code (Optional)">
+<button onclick="signup()">Register</button>
+<p class="small">Already registered?</p>
+<button class="secondary" onclick="showLogin()">Login</button>
+</section>
+
+<section class="card hidden" id="login">
+<h2>Login</h2>
+<input id="loginEmail" type="email" placeholder="Email">
+<input id="loginPassword" type="password" placeholder="Password">
+<button onclick="signin()">Login</button>
+<button class="secondary" onclick="showRegister()">Register</button>
+</section>
+
+<section class="card hidden" id="dashboard">
+<h2>My Dashboard</h2>
+<p>Welcome, <b id="userName"></b></p>
+<p>Your Referral Code:</p>
+<input id="myCode" readonly>
+<button onclick="copyCode()">Copy Referral Code</button>
+<p>Total Demo Referrals: <b id="count">0</b></p>
+<button class="secondary" onclick="logout()">Logout</button>
+</section>
+
+<p class="small">
+Independent educational demo. Not an official Vivo website.
+No real money, investments or financial returns.
+</p>
+</main>
+
+<script>
+let users=JSON.parse(localStorage.getItem("demoUsers")||"[]");
+let current=null;
+
+function save(){
+ localStorage.setItem("demoUsers",JSON.stringify(users));
+}
+function showLogin(){
+ register.classList.add("hidden");
+ login.classList.remove("hidden");
+}
+function showRegister(){
+ login.classList.add("hidden");
+ register.classList.remove("hidden");
+}
+function signup(){
+ let n=name.value.trim(),e=email.value.trim().toLowerCase();
+ let p=password.value,r=ref.value.trim().toUpperCase();
+ if(!n||!e||!p)return alert("Please fill all required fields");
+ if(users.some(u=>u.email===e))return alert("Email already registered");
+ let parent=users.find(u=>u.code===r);
+ if(r&&!parent)return alert("Invalid referral code");
+ let code="USER"+Math.random().toString(36).slice(2,8).toUpperCase();
+ let user={name:n,email:e,password:p,code,ref:r};
+ users.push(user);save();
+ current=user;openDashboard();
+}
+function signin(){
+ let e=loginEmail.value.trim().toLowerCase();
+ let p=loginPassword.value;
+ let user=users.find(u=>u.email===e&&u.password===p);
+ if(!user)return alert("Invalid email or password");
+ current=user;openDashboard();
+}
+function openDashboard(){
+ register.classList.add("hidden");
+ login.classList.add("hidden");
+ dashboard.classList.remove("hidden");
+ userName.textContent=current.name;
+ myCode.value=current.code;
+ count.textContent=users.filter(u=>u.ref===current.code).length;
+}
+function copyCode(){
+ navigator.clipboard.writeText(myCode.value)
+ .then(()=>alert("Referral code copied!"))
+ .catch(()=>alert("Your code: "+myCode.value));
+}
+function logout(){
+ current=null;
+ dashboard.classList.add("hidden");
+ register.classList.remove("hidden");
+}
+</script>
+</body>
+</html>
